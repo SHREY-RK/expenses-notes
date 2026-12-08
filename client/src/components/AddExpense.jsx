@@ -56,7 +56,7 @@ function AddExpense({onExpenseAdded }) {
     }, []);
 
     return (
-        <div>
+        <div className="add-expense-section">
             <h2>Add New Expense</h2>
 
             <form onSubmit={handleSubmit}>
@@ -64,19 +64,24 @@ function AddExpense({onExpenseAdded }) {
                     type="number"
                     placeholder="Enter amount"
                     value={amount}
+                    min="0.01"
+                    step="0.01"
                     onChange={(e) => setAmount(e.target.value)}
+                    required
                 />
 
                 <input
                     type="text"
                     placeholder="Enter description"
                     value={description}
+                    maxLength="100"
                     onChange={(e) => setDescription(e.target.value)}
                 />
 
                 <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
+                    required
                 >
                     <option value="">Select Category</option>
 

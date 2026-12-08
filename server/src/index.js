@@ -9,6 +9,7 @@ const supabase = require("./config/supabase");
 const app = express();
 
 const expenseRoutes = require("./routes/expenseRoutes");
+const moneyRoutes = require("./routes/moneyRoutes");
 
 app.use(cors({
     origin: process.env.CLIENT_URL
@@ -16,16 +17,10 @@ app.use(cors({
 
 app.use(express.json());
 
-// app.use((req, res, next) => {
-//     console.log("INCOMING REQUEST:", req.method, req.url);
-//     next();
-// });
 
-// app.use("/api/expenses", (req, res, next) => {
-//     console.log("EXPENSE ROUTE HIT:", req.method, req.originalUrl);
-//     next();
-// });
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/money", moneyRoutes);
+
 
 // Health check API
 app.get("/api/health", (req, res) => {

@@ -1,0 +1,1210 @@
+.summary-container {
+    display: flex;
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.summary-card {
+    flex: 1;
+    padding: 25px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s;
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+}
+
+.summary-card h3 {
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.summary-card h2 {
+    color: #2563eb;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+@media (max-width: 768px) {
+    .summary-container {
+        flex-direction: column;
+    }
+}
+
+.expense-card {
+    background-color: #ffffff;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.expense-card h3 {
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.expense-card p {
+    color: #475569;
+    margin: 8px 0;
+}
+
+.expense-card button {
+    padding: 8px 16px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.expense-card button:first-of-type {
+    background-color: #2563eb;
+    color: white;
+}
+
+.expense-card button:last-of-type {
+    background-color: #dc2626;
+    color: white;
+}
+
+.expense-card button:hover {
+    opacity: 0.85;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 450px;
+}
+
+form input,
+form select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+form input:focus,
+form select:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+form button {
+    padding: 12px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+form button:hover {
+    background-color: #1d4ed8;
+}
+
+.dashboard-container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 25px;
+    background-color: #f8fafc;
+    border-radius: 12px;
+}
+
+.dashboard-container > h1 {
+    color: #1e293b;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.dashboard-container > h2 {
+    color: #334155;
+    margin: 25px 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.dashboard-container > p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.dashboard-container form {
+    margin-bottom: 30px;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}
+
+.add-expense-section {
+    background-color: #ffffff;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+.edit-expense-section {
+    background-color: #ffffff;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 12px;
+    border: 1px solid #bfdbfe;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+.loading-message {
+    text-align: center;
+    color: #2563eb;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 20px;
+}
+
+.empty-message {
+    text-align: center;
+    color: #64748b;
+    font-size: 17px;
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    border: 1px dashed #cbd5e1;
+}
+
+.error-message {
+    color: #dc2626;
+    background-color: #fee2e2;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    font-weight: 600;
+}
+
+.expenses-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.expense-card {
+    flex: 0 1 calc(33.333% - 14px);
+    max-width: calc(33.333% - 14px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .expense-card {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+    .expense-card {
+        flex: 0 1 calc(50% - 10px);
+        max-width: calc(50% - 10px);
+    }
+}
+
+.expense-card h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.expense-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.expense-card button {
+    margin-top: 12px;
+}
+
+.expense-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.expense-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.10);
+}
+
+.expense-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.expense-actions button {
+    flex: 1;
+    margin-top: 0;
+}
+
+.expense-card-indicator {
+    width: 45px;
+    height: 5px;
+    background-color: #2563eb;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+
+/* Expenses Table */
+
+.expenses-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.expenses-table th,
+.expenses-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.expenses-table th {
+    background-color: #f3f4f6;
+    color: #374151;
+    font-weight: 600;
+}
+
+.expenses-table td {
+    color: #4b5563;
+}
+
+.expenses-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+.expenses-table td:nth-child(3) {
+    font-weight: 600;
+    color: #16a34a;
+    white-space: nowrap;
+}
+
+.expenses-table button {
+    padding: 7px 12px;
+    margin-right: 6px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.expenses-table button:first-child {
+    background-color: #2563eb;
+    color: white;
+}
+
+.expenses-table button:last-child {
+    background-color: #dc2626;
+    color: white;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+    .expenses-table th,
+    .expenses-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+
+/* Mobile Dashboard Layout */
+
+@media (max-width: 600px) {
+    .dashboard-container {
+        width: 100%;
+        max-width: 100%;
+        padding: 15px 12px;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .dashboard-container > h1 {
+        font-size: 25px;
+        text-align: center;
+    }
+
+    .dashboard-container > h2 {
+        font-size: 20px;
+    }
+
+    .dashboard-container > p {
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .summary-container {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .summary-card {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .add-expense-section,
+    .edit-expense-section {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .add-expense-section form,
+    .edit-expense-section form {
+        width: 100%;
+    }
+}
+
+
+/* Mobile Expense Action Buttons */
+
+@media (max-width: 600px) {
+    .expenses-table td:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .expenses-table button {
+        width: 100%;
+        padding: 9px 12px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+
+    .expenses-table button:first-child {
+        background-color: #2563eb;
+        color: white;
+    }
+
+    .expenses-table button:last-child {
+        background-color: #ef4444;
+        color: white;
+    }
+}
+
+.action-icon {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .expenses-table td:last-child {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .expenses-table .action-label {
+        display: none;
+    }
+
+    .expenses-table .action-icon {
+        display: inline;
+        font-size: 15px;
+    }
+
+    .expenses-table button {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+    }
+}
+
+
+/* Compact Mobile Expense Table */
+
+@media (max-width: 600px) {
+    .expenses-table {
+        min-width: 480px;
+        font-size: 13px;
+    }
+
+    .expenses-table th,
+    .expenses-table td {
+        padding: 11px 8px;
+        white-space: nowrap;
+    }
+
+    .expenses-table th {
+        font-size: 12px;
+    }
+
+    /* Description can wrap */
+    .expenses-table td:nth-child(2) {
+        white-space: normal;
+        min-width: 110px;
+        max-width: 140px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Highlight expense amount */
+    .expenses-table td:nth-child(3) {
+        font-size: 13px;
+        font-weight: 700;
+        color: #16a34a;
+    }
+
+    /* Keep action buttons compact */
+    .expenses-table td:last-child {
+        min-width: 80px;
+        padding: 8px;
+    }
+}
+
+
+/* Mobile Add Expense Form */
+
+@media (max-width: 600px) {
+    .add-expense-section {
+        padding: 18px 14px;
+        margin: 20px 0;
+        border-radius: 12px;
+    }
+
+    .add-expense-section h2 {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .add-expense-section form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 100%;
+    }
+
+    .add-expense-section input,
+    .add-expense-section select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        font-size: 15px;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+    }
+
+    .add-expense-section form button {
+        width: 100%;
+        padding: 13px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 9px;
+    }
+}
+
+
+/* Mobile Summary Cards */
+
+@media (max-width: 600px) {
+    .summary-container {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .summary-card {
+        padding: 16px 12px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 0;
+    }
+
+    .summary-card h3 {
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .summary-card h2 {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-card:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+
+/* Mobile Edit Expense Form */
+
+@media (max-width: 600px) {
+    .edit-expense-section {
+        padding: 18px 14px;
+        margin: 20px 0;
+        border-radius: 12px;
+    }
+
+    .edit-expense-section h2 {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .edit-expense-section form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .edit-expense-section input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        font-size: 15px;
+        border-radius: 9px;
+    }
+
+    .edit-expense-section form button {
+        width: 100%;
+        padding: 13px;
+        font-size: 15px;
+        border-radius: 9px;
+    }
+}
+
+/* Add Expense Button */
+.add-expense-action {
+    display: flex;
+    justify-content: flex-end;
+    margin: 20px 0;
+}
+
+.add-expense-icon-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-expense-icon-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Modal Background */
+.expense-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 15px;
+}
+
+/* Modal Box */
+.expense-modal {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Close Button */
+.close-modal-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #334155;
+    cursor: pointer;
+}
+
+.close-modal-btn:hover {
+    background: #e2e8f0;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .add-expense-action {
+        margin: 15px 0;
+    }
+
+    .expense-modal {
+        padding: 22px 16px;
+        border-radius: 14px;
+    }
+}
+
+/* Edit Expense Subtitle */
+.edit-expense-subtitle {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: -10px;
+    margin-bottom: 22px;
+}
+
+/* Edit Expense Buttons */
+.edit-expense-section form button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-expense-section form button[type="submit"] {
+    background: #2563eb;
+    color: white;
+}
+
+.edit-expense-section form button[type="submit"]:hover {
+    background: #1d4ed8;
+}
+
+.edit-expense-section form button[type="button"] {
+    background: #f1f5f9;
+    color: #334155;
+    margin-left: 8px;
+}
+
+.edit-expense-section form button[type="button"]:hover {
+    background: #e2e8f0;
+}
+
+.record-payment-section {
+    padding: 10px 0;
+}
+
+.record-payment-section h2 {
+    font-size: 22px;
+    color: #1e293b;
+    margin-bottom: 20px;
+}
+
+.record-payment-section p {
+    color: #475569;
+    margin-bottom: 12px;
+}
+
+.record-payment-section input {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.record-payment-section form button {
+    width: 100%;
+    padding: 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.record-payment-section form button:hover {
+    background: #1d4ed8;
+}
+
+.record-payment-section form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Credit and Debit Tables */
+
+.money-table-section {
+    margin-top: 30px;
+}
+
+.money-table-section h2 {
+    font-size: 21px;
+    color: #1e293b;
+    margin-bottom: 16px;
+}
+
+.money-table-section .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.money-table-section .expenses-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.money-table-section .expenses-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.money-table-section .expenses-table td {
+    padding: 14px 12px;
+    font-size: 14px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.money-table-section .expenses-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.money-table-section .expenses-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.money-table-section .expenses-table td button {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+.money-table-section .expenses-table td button:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.money-table-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.money-table-section.pending-section h2::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: #f59e0b;
+    border-radius: 50%;
+}
+
+.money-table-section.complete-section h2::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: #22c55e;
+    border-radius: 50%;
+}
+
+@media (max-width: 600px) {
+    .money-table-section {
+        margin-top: 24px;
+    }
+
+    .money-table-section h2 {
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
+
+    .money-table-section .expenses-table th {
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+
+    .money-table-section .expenses-table td {
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+
+    .money-table-section .expenses-table td button {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+}
+
+.record-payment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+.record-payment-btn:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.record-payment-btn svg {
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .record-payment-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 8px;
+    }
+
+    .record-payment-btn span {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .summary-container.money-summary-container {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px;
+    }
+
+    .money-summary-container .summary-card {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 16px 8px;
+    }
+
+    .money-summary-container .summary-card:last-child {
+        grid-column: auto !important;
+    }
+
+    .money-summary-container .summary-card h3 {
+        font-size: 13px;
+    }
+
+    .money-summary-container .summary-card h2 {
+        font-size: 17px;
+    }
+}
+
+/* ===== Main Header ===== */
+
+.app-header {
+    width: 100%;
+    background: #ffffff;
+    padding: 18px 5%;
+    box-sizing: border-box;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header-top h2 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 25px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-nav a {
+    text-decoration: none;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 8px;
+    transition: 0.2s ease;
+}
+
+.header-nav a:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+/* Header Summary */
+
+.header-summary {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    max-width: 1400px;
+    margin: 18px auto 0;
+}
+
+.header-credit,
+.header-debit {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.header-credit span,
+.header-debit span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.header-credit strong {
+    color: #2563eb;
+    font-size: 15px;
+}
+
+.header-debit strong {
+    color: #dc2626;
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+    .app-header {
+        padding: 16px 14px;
+    }
+
+    .header-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .header-top h2 {
+        font-size: 21px;
+    }
+
+    .header-nav {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .header-nav a {
+        text-align: center;
+        padding: 10px 5px;
+        font-size: 13px;
+        background: #f1f5f9;
+        border-radius: 8px;
+    }
+
+    .header-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+    .header-credit,
+    .header-debit {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding: 11px 10px;
+        min-width: 0;
+    }
+
+    .header-credit span,
+    .header-debit span {
+        font-size: 11px;
+    }
+
+    .header-credit strong,
+    .header-debit strong {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Active Navigation Link */
+
+.header-nav a.active {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+}
+
+.header-nav a.active:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.header-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+@media (max-width: 600px) {
+    .header-nav a {
+        gap: 5px;
+        font-size: 12px;
+    }
+
+    .header-nav a svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+.header-credit {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+.header-credit span,
+.header-credit strong,
+.header-credit svg {
+    color: #16a34a;
+}
+
+.header-debit {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.header-debit span,
+.header-debit strong,
+.header-debit svg {
+    color: #dc2626;
+}
+
+/* ===== Footer ===== */
+
+.app-footer {
+    width: 100%;
+    margin-top: 45px;
+    padding: 28px 20px 18px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    color: #334155;
+    box-sizing: border-box;
+}
+
+.footer-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.footer-content h3 {
+    font-size: 19px;
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.footer-content p {
+    max-width: 450px;
+    margin: 0 auto;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.footer-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 20px 0 15px;
+}
+
+.footer-content span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .app-footer {
+        margin-top: 30px;
+        padding: 24px 16px 18px;
+    }
+}
