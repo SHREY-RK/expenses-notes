@@ -75,6 +75,14 @@ select:focus-visible {
     gap: 24px;
 }
 
+.header-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex: none;
+}
+
 .header-top h2 {
     display: flex;
     align-items: center;
@@ -94,6 +102,27 @@ select:focus-visible {
         linear-gradient(135deg, rgba(255,255,255,.35), transparent 45%),
         var(--primary);
     box-shadow: 0 8px 18px rgba(91, 76, 240, 0.24);
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--primary);
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 160ms ease;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
 }
 
 .header-nav {
@@ -611,6 +640,10 @@ form button:disabled {
         gap: 10px;
     }
 
+    .header-brand-row {
+        width: 100%;
+    }
+
     .header-top h2 {
         font-size: 18px;
     }
@@ -1089,4 +1122,232 @@ form button:disabled {
     .auth-field {
         margin-bottom: 13px;
     }
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    color: #f1f3f8;
+    background: #121212;
+    --ink: #f1f3f8;
+    --muted: #b0b0b0;
+    --line: #333333;
+    --surface: #1e1e1e;
+}
+
+html[data-theme="dark"] body {
+    background:
+        radial-gradient(circle at 85% 12%, rgba(91, 76, 240, 0.1), transparent 26rem),
+        #121212;
+    color: var(--ink);
+}
+
+html[data-theme="dark"] .app-header {
+    background: rgba(30, 30, 30, 0.94);
+    border-bottom-color: #333333;
+}
+
+html[data-theme="dark"] .header-top h2,
+html[data-theme="dark"] .dashboard-container > h1,
+html[data-theme="dark"] .dashboard-container > h2,
+html[data-theme="dark"] .summary-card h2,
+html[data-theme="dark"] .expenses-table td:nth-child(3),
+html[data-theme="dark"] .expenses-table td:nth-last-child(2),
+html[data-theme="dark"] .add-expense-section h2,
+html[data-theme="dark"] .edit-expense-section h2,
+html[data-theme="dark"] .add-money-section h2,
+html[data-theme="dark"] .record-payment-section h2,
+html[data-theme="dark"] .record-payment-section strong,
+html[data-theme="dark"] .footer-content h3,
+html[data-theme="dark"] .auth-heading h1 {
+    color: #f1f3f8;
+}
+
+html[data-theme="dark"] .header-nav {
+    background: #252525;
+}
+
+html[data-theme="dark"] .header-nav a {
+    color: #c2c8d4;
+}
+
+html[data-theme="dark"] .header-nav a:hover {
+    background: #333333;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .header-nav a.active {
+    color: #ffffff;
+    background: var(--primary);
+}
+
+html[data-theme="dark"] .header-credit,
+html[data-theme="dark"] .header-debit,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .table-wrapper,
+html[data-theme="dark"] .expenses-table,
+html[data-theme="dark"] .edit-btn,
+html[data-theme="dark"] .delete-btn,
+html[data-theme="dark"] .close-modal-btn,
+html[data-theme="dark"] .expense-modal,
+html[data-theme="dark"] .auth-form {
+    background-color: #1e1e1e;
+}
+
+html[data-theme="dark"] .summary-card h3 {
+    color: #b0b0b0;
+}
+
+html[data-theme="dark"] .summary-card::after {
+    background: rgba(126, 112, 255, 0.1);
+}
+
+html[data-theme="dark"] .expenses-table th {
+    background: #252525;
+    color: #b0b0b0;
+}
+
+html[data-theme="dark"] .expenses-table td {
+    color: #c4c8d1;
+    border-bottom-color: #333333;
+}
+
+html[data-theme="dark"] .expenses-table tbody tr:hover {
+    background: #282632;
+}
+
+html[data-theme="dark"] .record-payment-btn {
+    background: #292644;
+    border-color: #403a70;
+}
+
+html[data-theme="dark"] .loading-message,
+html[data-theme="dark"] .empty-message {
+    background: rgba(30, 30, 30, 0.78);
+    border-color: #444444;
+}
+
+html[data-theme="dark"] .error-message {
+    background: #351f22;
+    border-color: #69333a;
+    color: #ff9aa3;
+}
+
+html[data-theme="dark"] .expense-modal-overlay {
+    background: rgba(0, 0, 0, 0.72);
+}
+
+html[data-theme="dark"] .expense-modal {
+    border-color: #444444;
+}
+
+html[data-theme="dark"] .close-modal-btn {
+    color: #c4c8d1;
+}
+
+html[data-theme="dark"] .close-modal-btn:hover {
+    background: #333333;
+}
+
+html[data-theme="dark"] form input,
+html[data-theme="dark"] form select,
+html[data-theme="dark"] .auth-input-wrap input {
+    border-color: #444444;
+    background: #252525;
+    color: #f1f3f8;
+}
+
+html[data-theme="dark"] form input::placeholder,
+html[data-theme="dark"] .auth-input-wrap input::placeholder {
+    color: #9a9eaa;
+}
+
+html[data-theme="dark"] form input:focus,
+html[data-theme="dark"] form select:focus,
+html[data-theme="dark"] .auth-input-wrap input:focus {
+    border-color: #8d83ff;
+    background: #292929;
+}
+
+html[data-theme="dark"] form select option {
+    background: #252525;
+    color: #f1f3f8;
+}
+
+html[data-theme="dark"] .edit-expense-section form button[type="button"] {
+    background: #333333;
+    color: #e0e2e8;
+}
+
+html[data-theme="dark"] .app-footer {
+    background: #1e1e1e;
+    color: #b0b0b0;
+}
+
+html[data-theme="dark"] .logout-btn {
+    background: #351f22;
+    border-color: #69333a;
+    color: #ff9aa3;
+}
+
+html[data-theme="dark"] .logout-btn:hover {
+    background: #d64a55;
+    border-color: #d64a55;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .auth-container {
+    background:
+        radial-gradient(ellipse at 50% 20%, rgba(91, 76, 240, 0.13), transparent 34rem),
+        linear-gradient(180deg, rgba(30, 30, 30, 0.72), rgba(18, 18, 18, 0.5));
+}
+
+html[data-theme="dark"] .auth-form {
+    border-color: #383838;
+}
+
+html[data-theme="dark"] .auth-brand-mark {
+    border-color: #403a70;
+    background: linear-gradient(145deg, #302c4b, #25223c);
+}
+
+html[data-theme="dark"] .auth-heading p,
+html[data-theme="dark"] .auth-switch {
+    color: #b0b0b0;
+}
+
+html[data-theme="dark"] .auth-field label {
+    color: #d4d6dc;
+}
+
+html[data-theme="dark"] .auth-input-wrap > svg {
+    color: #a4a8b4;
+}
+
+html[data-theme="dark"] .auth-error {
+    border-color: #69333a;
+    background: #351f22;
+    color: #ff9aa3;
+}
+
+html[data-theme="dark"] .auth-success {
+    border-color: #28664f;
+    background: #18352a;
+    color: #83d6b3;
+}
+
+body,
+.app-header,
+.header-nav,
+.header-credit,
+.header-debit,
+.summary-card,
+.table-wrapper,
+.expenses-table,
+.expense-modal,
+.auth-container,
+.auth-form,
+.app-footer,
+form input,
+form select {
+    transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
 }

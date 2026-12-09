@@ -14,6 +14,7 @@ import { useAuth } from "../context/AuthContext";
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { getMoneyTransactions } from "../services/moneyService";
+import ThemeToggle from "./ThemeToggle";
 
 function Header() {
     const [pendingCredit, setPendingCredit] = useState(0);
@@ -102,7 +103,10 @@ function Header() {
     return (
         <header className="app-header">
             <div className="header-top">
-                <h2>Expense Tracker</h2>
+                <div className="header-brand-row">
+                    <h2>Expense Tracker</h2>
+                    <ThemeToggle />
+                </div>
 
                 <nav className="header-nav">
                     <NavLink to="/">
