@@ -1,4 +1,3 @@
-const supabase = require("../config/supabase");
 
 const createMoneyTransaction = async (req, res) => {
     try {
@@ -31,10 +30,10 @@ const createMoneyTransaction = async (req, res) => {
             });
         }
 
-        const { data, error } = await supabase
+        const { data, error } = await req.supabase
             .from("money_transactions")
             .insert({
-                user_id: null,
+                user_id: req.user.id,
                 person_name,
                 transaction_type,
                 amount: Number(amount),
@@ -69,11 +68,13 @@ const createMoneyTransaction = async (req, res) => {
     }
 };
 
+
 const getAllMoneyTransactions = async (req, res) => {
     try {
-        const { data, error } = await supabase
+        const { data, error } = await req.supabase
             .from("money_transactions")
             .select("*")
+            .eq("user_id", req.user.id)
             .order("transaction_date", { ascending: false });
 
         if (error) {
@@ -99,6 +100,7 @@ const getAllMoneyTransactions = async (req, res) => {
     }
 };
 
+
 const addMoneyPayment = async (req, res) => {
     try {
         const { id } = req.params;
@@ -114,11 +116,12 @@ const addMoneyPayment = async (req, res) => {
             });
         }
 
-        // Get existing transaction
-        const { data: transaction, error: fetchError } = await supabase
+        // Fetch only this user's transaction
+        const { data: transaction, error: fetchError } = await req.supabase
             .from("money_transactions")
             .select("*")
             .eq("id", id)
+            .eq("user_id", req.user.id)
             .single();
 
         if (fetchError || !transaction) {
@@ -146,7 +149,7 @@ const addMoneyPayment = async (req, res) => {
                 ? "complete"
                 : "pending";
 
-        const { data, error } = await supabase
+        const { data, error } = await req.supabase
             .from("money_transactions")
             .update({
                 paid_amount: newPaidAmount,
@@ -154,6 +157,7 @@ const addMoneyPayment = async (req, res) => {
                 updated_at: new Date().toISOString()
             })
             .eq("id", id)
+            .eq("user_id", req.user.id)
             .select()
             .single();
 

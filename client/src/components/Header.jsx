@@ -6,6 +6,11 @@ import {
     ArrowUpRight
 } from "lucide-react";
 
+import { useNavigate } from "react-router-dom";
+import { LogOut } from "lucide-react";
+import { signOut } from "../services/authService";
+import { useAuth } from "../context/AuthContext";
+
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { getMoneyTransactions } from "../services/moneyService";
@@ -13,6 +18,21 @@ import { getMoneyTransactions } from "../services/moneyService";
 function Header() {
     const [pendingCredit, setPendingCredit] = useState(0);
     const [pendingDebit, setPendingDebit] = useState(0);
+
+    const { user } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        const { error } = await signOut();
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        navigate("/login");
+    };
+
 
     useEffect(() => {
         const fetchMoneySummary = async () => {
@@ -71,7 +91,7 @@ function Header() {
                 fetchMoneySummary
             );
         };
-    }, []);
+    }, [user?.id]);
 
     const formatAmount = (amount) =>
         `₹${amount.toLocaleString("en-IN", {
@@ -99,6 +119,12 @@ function Header() {
                         <Wallet size={17} />
                         <span>Debit</span>
                     </NavLink>
+                    {user && (
+                        <button className="logout-btn" onClick={handleLogout}>
+                            <LogOut size={18} />
+                            <span>Logout</span>
+                        </button>
+                    )}
                 </nav>
             </div>
 

@@ -1,5 +1,7 @@
 
 const express = require("express");
+const authMiddleware = require("../middleware/authMiddleware");
+
 
 const router = express.Router();
 
@@ -11,6 +13,8 @@ const {
     updateExpense,
     deleteExpense
 } = require("../controllers/expenseController");
+
+router.use(authMiddleware);
 
 // Get all expenses
 router.get("/", getAllExpenses);

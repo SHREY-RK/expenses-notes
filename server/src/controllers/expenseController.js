@@ -1,10 +1,8 @@
-const supabase = require("../config/supabase");
 
 const createExpense = async (req, res) => {
     try {
         const { amount, category_id, description, spent_at } = req.body;
 
-        // Validate required fields
         if (!amount || !category_id) {
             return res.status(400).json({
                 success: false,
@@ -12,7 +10,6 @@ const createExpense = async (req, res) => {
             });
         }
 
-        // Validate amount
         if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
             return res.status(400).json({
                 success: false,
@@ -20,11 +17,10 @@ const createExpense = async (req, res) => {
             });
         }
 
-        // Insert expense into Supabase
-        const { data, error } = await supabase
+        const { data, error } = await req.supabase
             .from("expenses")
             .insert({
-                user_id: null,
+                user_id: req.user.id,
                 amount: Number(amount),
                 category_id,
                 description: description || null,
@@ -56,9 +52,10 @@ const createExpense = async (req, res) => {
     }
 };
 
+
 const getAllExpenses = async (req, res) => {
     try {
-        const { data, error } = await supabase
+        const { data, error } = await req.supabase
             .from("expenses")
             .select(`
                 id,
@@ -72,6 +69,7 @@ const getAllExpenses = async (req, res) => {
                     icon
                 )
             `)
+            .eq("user_id", req.user.id)
             .order("spent_at", { ascending: false });
 
         if (error) {
@@ -97,20 +95,23 @@ const getAllExpenses = async (req, res) => {
     }
 };
 
+
 const updateExpense = async (req, res) => {
     try {
         const { id } = req.params;
         const { amount, category_id, description, spent_at } = req.body;
 
-        if (amount !== undefined &&
-            (!Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
+        if (
+            amount !== undefined &&
+            (!Number.isFinite(Number(amount)) || Number(amount) <= 0)
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Amount must be greater than zero"
             });
         }
 
-        const { data, error } = await supabase
+        const { data, error } = await req.supabase
             .from("expenses")
             .update({
                 ...(amount !== undefined && { amount: Number(amount) }),
@@ -120,6 +121,7 @@ const updateExpense = async (req, res) => {
                 updated_at: new Date().toISOString()
             })
             .eq("id", id)
+            .eq("user_id", req.user.id)
             .select()
             .single();
 
@@ -146,14 +148,16 @@ const updateExpense = async (req, res) => {
     }
 };
 
+
 const deleteExpense = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const { data, error } = await supabase
+        const { data, error } = await req.supabase
             .from("expenses")
             .delete()
             .eq("id", id)
+            .eq("user_id", req.user.id)
             .select()
             .single();
 
@@ -179,6 +183,7 @@ const deleteExpense = async (req, res) => {
         });
     }
 };
+
 
 module.exports = {
     createExpense,

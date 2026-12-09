@@ -1,4 +1,6 @@
 const express = require("express");
+const authMiddleware = require("../middleware/authMiddleware");
+
 const router = express.Router();
 
 const {
@@ -6,6 +8,8 @@ const {
     getAllMoneyTransactions,
     addMoneyPayment
 } = require("../controllers/moneyController");
+
+router.use(authMiddleware)
 
 // Create Credit or Debit transaction
 router.post("/", createMoneyTransaction);
