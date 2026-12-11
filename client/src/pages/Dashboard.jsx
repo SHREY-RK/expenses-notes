@@ -114,6 +114,7 @@ function Dashboard() {
                     className="add-expense-icon-btn"
                     onClick={() => setShowAddExpense(true)}
                     title="Add Expense"
+                    aria-label="Add expense"
                 >
                     <Plus size={20} />
                     <span>Add Expense</span>

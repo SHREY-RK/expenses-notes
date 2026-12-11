@@ -110,26 +110,30 @@ function Header() {
                 </div>
 
                 <nav className="header-nav">
-                    <NavLink to="/">
+                    <NavLink to="/" aria-label="Dashboard">
                         <LayoutDashboard size={17} />
                         <span>Dashboard</span>
                     </NavLink>
 
-                    <NavLink to="/credit">
+                    <NavLink to="/credit" aria-label="Credit">
                         <HandCoins size={17} />
                         <span>Credit</span>
                     </NavLink>
 
-                    <NavLink to="/debit">
+                    <NavLink to="/debit" aria-label="Debit">
                         <Wallet size={17} />
                         <span>Debit</span>
                     </NavLink>
-                    <NavLink to="/categories">
+                    <NavLink to="/categories" aria-label="Categories">
                         <Tags size={17} />
                         <span>Categories</span>
                     </NavLink>
                     {user && (
-                        <button className="logout-btn" onClick={handleLogout}>
+                        <button
+                            className="logout-btn"
+                            onClick={handleLogout}
+                            aria-label="Logout"
+                        >
                             <LogOut size={18} />
                             <span>Logout</span>
                         </button>

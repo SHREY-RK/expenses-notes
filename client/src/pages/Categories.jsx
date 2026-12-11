@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus, ArrowLeft } from "lucide-react";
+import { Plus, ArrowLeft, X } from "lucide-react";
 
 import {
     getCategories,
@@ -46,13 +46,26 @@ function Categories() {
     const [error, setError] = useState("");
 
     useEffect(() => {
-        if (selectedCategory) {
-            setExpenseDescription(
-                `${selectedCategory.name} ${getCategoryExpenses(selectedCategory.id).length + 1}`
-            );
+        if (!showAddCategory && !showAddExpense) {
+            return undefined;
         }
-    }, [selectedCategory, expenses]);
-    
+
+        const previousOverflow = document.body.style.overflow;
+        const closeOnEscape = (event) => {
+            if (event.key === "Escape") {
+                setShowAddCategory(false);
+                setShowAddExpense(false);
+            }
+        };
+
+        document.body.style.overflow = "hidden";
+        document.addEventListener("keydown", closeOnEscape);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener("keydown", closeOnEscape);
+        };
+    }, [showAddCategory, showAddExpense]);
 
     const defaultCategories = categories.filter(
         (category) => category.user_id === null
@@ -64,36 +77,68 @@ function Categories() {
 
 
 
+    const loadData = useCallback(async () => {
+        const [categoryResult, expenseResult] = await Promise.all([
+            getCategories(),
+            getExpenses()
+        ]);
+
+        if (!categoryResult.success) {
+            throw new Error(categoryResult.message);
+        }
+
+        if (!expenseResult.success) {
+            throw new Error(expenseResult.message);
+        }
+
+        return {
+            categories: categoryResult.data,
+            expenses: expenseResult.data
+        };
+    }, []);
+
     const fetchData = useCallback(async () => {
         try {
-            setLoading(true);
-
-            const [categoryResult, expenseResult] = await Promise.all([
-                getCategories(),
-                getExpenses()
-            ]);
-
-            if (!categoryResult.success) {
-                throw new Error(categoryResult.message);
-            }
-
-            if (!expenseResult.success) {
-                throw new Error(expenseResult.message);
-            }
-
-            setCategories(categoryResult.data);
-            setExpenses(expenseResult.data);
+            const data = await loadData();
+            setCategories(data.categories);
+            setExpenses(data.expenses);
             setError("");
         } catch (err) {
             setError(err.message || "Failed to load categories");
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [loadData]);
 
     useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        let isCurrent = true;
+
+        const loadCategories = async () => {
+            try {
+                const data = await loadData();
+                if (!isCurrent) {
+                    return;
+                }
+
+                setCategories(data.categories);
+                setExpenses(data.expenses);
+                setError("");
+            } catch (err) {
+                if (isCurrent) {
+                    setError(err.message || "Failed to load categories");
+                }
+            } finally {
+                if (isCurrent) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadCategories();
+        return () => {
+            isCurrent = false;
+        };
+    }, [loadData]);
 
     const handleCreateCategory = async (e) => {
         e.preventDefault();
@@ -111,6 +156,7 @@ function Categories() {
             if (result.success) {
                 setCategoryName("");
                 setShowAddCategory(false);
+                setLoading(true);
                 await fetchData();
                 alert("Category created successfully!");
             } else {
@@ -146,6 +192,7 @@ function Categories() {
                 setExpenseDate(getTodayDate());
                 setShowAddExpense(false);
 
+                setLoading(true);
                 await fetchData();
 
                 alert("Expense added successfully!");
@@ -164,6 +211,14 @@ function Categories() {
         );
     };
 
+    const openAddExpense = () => {
+        setExpenseDescription(
+            `${selectedCategory.name} ${getCategoryExpenses(selectedCategory.id).length + 1}`
+        );
+        setExpenseDate(getTodayDate());
+        setShowAddExpense(true);
+    };
+
     const getCategoryTotal = (categoryId) => {
         return getCategoryExpenses(categoryId).reduce(
             (total, expense) => total + Number(expense.amount),
@@ -173,7 +228,11 @@ function Categories() {
 
     if (loading) {
         return (
-            <div className="categories-container">
+            <div
+                className={`categories-container${
+                    selectedCategory?.user_id === null ? "" : " categories-has-fab"
+                }`}
+            >
                 <p>Loading categories...</p>
             </div>
         );
@@ -197,70 +256,97 @@ function Categories() {
                     </h1>
 
                     <div className="category-detail-summary">
-                        <h3>Total Expenses</h3>
-                        <h2>
-                            {formatRupees(
-                                getCategoryTotal(selectedCategory.id)
-                            )}
-                        </h2>
-                        <p>
-                            {getCategoryExpenses(selectedCategory.id).length}
-                            {" "}transactions
-                        </p>
+                        <div className="category-detail-stat">
+                            <h3>Total Expenses</h3>
+                            <h2>
+                                {formatRupees(
+                                    getCategoryTotal(selectedCategory.id)
+                                )}
+                            </h2>
+                        </div>
+                        <div className="category-detail-stat">
+                            <h3>Transactions</h3>
+                            <h2>{getCategoryExpenses(selectedCategory.id).length}</h2>
+                        </div>
                     </div>
 
 
-                    {/* Add Expense button - custom categories only */}
+                    {/* Add Expense is available for custom categories only. */}
                     {selectedCategory.user_id !== null && (
                         <>
-                            <button
-                                className="add-category-btn"
-                                onClick={() => setShowAddExpense(!showAddExpense)}
-                            >
-                                <Plus size={18} />
-                                Add Expense
-                            </button>
+                            <div className="add-expense-action category-add-action">
+                                <button
+                                    className="add-category-btn add-expense-icon-btn"
+                                    onClick={openAddExpense}
+                                    aria-label="Add expense"
+                                    title="Add Expense"
+                                >
+                                    <Plus size={18} />
+                                    <span>Add Expense</span>
+                                </button>
+                            </div>
 
                             {showAddExpense && (
-                                <form
-                                    className="add-category-form"
-                                    onSubmit={handleAddExpense}
+                            <div
+                                className="expense-modal-overlay"
+                                onClick={() => setShowAddExpense(false)}
+                            >
+                                <div
+                                    className="expense-modal"
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-labelledby="category-expense-modal-title"
+                                    onClick={(e) => e.stopPropagation()}
                                 >
-                                    <input
-                                        type="number"
-                                        placeholder="Enter amount (₹)"
-                                        value={expenseAmount}
-                                        onChange={(e) =>
-                                            setExpenseAmount(e.target.value)
-                                        }
-                                        min="0.01"
-                                        step="0.01"
-                                        required
-                                    />
-
-                                    <input
-                                        type="text"
-                                        placeholder="Enter description"
-                                        value={expenseDescription}
-                                        onChange={(e) =>
-                                            setExpenseDescription(e.target.value)
-                                        }
-                                        maxLength={200}
-                                    />
-
-                                    <input
-                                        type="date"
-                                        value={expenseDate}
-                                        onChange={(e) =>
-                                            setExpenseDate(e.target.value)
-                                        }
-                                        required
-                                    />
-
-                                    <button type="submit">
-                                        Save Expense
+                                    <button
+                                        className="close-modal-btn"
+                                        type="button"
+                                        onClick={() => setShowAddExpense(false)}
+                                        aria-label="Close"
+                                    >
+                                        <X size={20} />
                                     </button>
-                                </form>
+
+                                    <div className="category-modal-content">
+                                        <h2 id="category-expense-modal-title">Add Expense</h2>
+                                        <p>Record a new expense in {selectedCategory.name}.</p>
+                                        <form onSubmit={handleAddExpense}>
+                                            <input
+                                                type="number"
+                                                placeholder="Enter amount (₹)"
+                                                value={expenseAmount}
+                                                onChange={(e) =>
+                                                    setExpenseAmount(e.target.value)
+                                                }
+                                                min="0.01"
+                                                step="0.01"
+                                                required
+                                            />
+
+                                            <input
+                                                type="text"
+                                                placeholder="Enter description"
+                                                value={expenseDescription}
+                                                onChange={(e) =>
+                                                    setExpenseDescription(e.target.value)
+                                                }
+                                                maxLength={200}
+                                            />
+
+                                            <input
+                                                type="date"
+                                                value={expenseDate}
+                                                onChange={(e) =>
+                                                    setExpenseDate(e.target.value)
+                                                }
+                                                required
+                                            />
+
+                                            <button type="submit">Save Expense</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                             )}
                         </>
                     )}
@@ -318,35 +404,60 @@ function Categories() {
                             <p>Manage and track your category-wise expenses.</p>
                         </div>
 
-                        <button
-                            className="add-category-btn"
-                            onClick={() => setShowAddCategory(!showAddCategory)}
-                        >
-                            <Plus size={18} />
-                            Add Category
-                        </button>
+                        <div className="add-expense-action category-add-action">
+                            <button
+                                className="add-category-btn add-expense-icon-btn"
+                                onClick={() => setShowAddCategory(true)}
+                                aria-label="Add category"
+                                title="Add Category"
+                            >
+                                <Plus size={18} />
+                                <span>Add Category</span>
+                            </button>
+                        </div>
                     </div>
 
                     {showAddCategory && (
-                        <form
-                            className="add-category-form"
-                            onSubmit={handleCreateCategory}
+                        <div
+                            className="expense-modal-overlay"
+                            onClick={() => setShowAddCategory(false)}
                         >
-                            <input
-                                type="text"
-                                placeholder="Enter category name"
-                                value={categoryName}
-                                maxLength={50}
-                                onChange={(e) =>
-                                    setCategoryName(e.target.value)
-                                }
-                                required
-                            />
+                            <div
+                                className="expense-modal"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="add-category-modal-title"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <button
+                                    className="close-modal-btn"
+                                    type="button"
+                                    onClick={() => setShowAddCategory(false)}
+                                    aria-label="Close"
+                                >
+                                    <X size={20} />
+                                </button>
 
-                            <button type="submit">
-                                Create Category
-                            </button>
-                        </form>
+                                <div className="category-modal-content">
+                                    <h2 id="add-category-modal-title">Create a category</h2>
+                                    <p>Add a custom category to organize your expenses.</p>
+                                    <form onSubmit={handleCreateCategory}>
+                                        <input
+                                            type="text"
+                                            placeholder="Enter category name"
+                                            value={categoryName}
+                                            maxLength={50}
+                                            onChange={(e) =>
+                                                setCategoryName(e.target.value)
+                                            }
+                                            required
+                                        />
+
+                                        <button type="submit">Create Category</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     )}
 
                     {error && (
@@ -357,7 +468,7 @@ function Categories() {
 
                     <>
                         {/* My Categories */}
-                        <section className="category-section">
+                        <section className="category-section my-category-section">
                             <div className="category-section-header">
                                 <h2>My Categories</h2>
                                 <p>Your personally created categories.</p>
@@ -381,9 +492,10 @@ function Categories() {
 
                                             <h3>{category.name}</h3>
 
-                                            <h2>
-                                                {formatRupees(getCategoryTotal(category.id))}
-                                            </h2>
+                                            <div className="category-card-total">
+                                                <span>Total spent</span>
+                                                <h2>{formatRupees(getCategoryTotal(category.id))}</h2>
+                                            </div>
 
                                             <p>
                                                 {getCategoryExpenses(category.id).length}
@@ -396,7 +508,7 @@ function Categories() {
                         </section>
 
                         {/* Default Categories */}
-                        <section className="category-section">
+                        <section className="category-section default-category-section">
                             <div className="category-section-header">
                                 <h2>Default Categories</h2>
                                 <p>Categories available to everyone.</p>
@@ -420,9 +532,10 @@ function Categories() {
 
                                             <h3>{category.name}</h3>
 
-                                            <h2>
-                                                {formatRupees(getCategoryTotal(category.id))}
-                                            </h2>
+                                            <div className="category-card-total">
+                                                <span>Total spent</span>
+                                                <h2>{formatRupees(getCategoryTotal(category.id))}</h2>
+                                            </div>
 
                                             <p>
                                                 {getCategoryExpenses(category.id).length}

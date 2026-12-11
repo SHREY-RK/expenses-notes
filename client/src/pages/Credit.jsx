@@ -198,6 +198,7 @@ function Credit() {
                 <button
                     className="add-expense-icon-btn"
                     onClick={() => setShowAddCredit(true)}
+                    aria-label="Add credit"
                 >
                     <Plus size={20} />
                     <span>Add Credit</span>

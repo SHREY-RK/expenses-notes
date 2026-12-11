@@ -193,6 +193,7 @@ function Debit() {
                 <button
                     className="add-expense-icon-btn"
                     onClick={() => setShowAddDebit(true)}
+                    aria-label="Add debit"
                 >
                     <Plus size={20} />
                     <span>Add Debit</span>
