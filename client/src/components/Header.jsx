@@ -3,7 +3,8 @@ import {
     HandCoins,
     Wallet,
     ArrowDownLeft,
-    ArrowUpRight
+    ArrowUpRight,
+    Tags
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
@@ -122,6 +123,10 @@ function Header() {
                     <NavLink to="/debit">
                         <Wallet size={17} />
                         <span>Debit</span>
+                    </NavLink>
+                    <NavLink to="/categories">
+                        <Tags size={17} />
+                        <span>Categories</span>
                     </NavLink>
                     {user && (
                         <button className="logout-btn" onClick={handleLogout}>

@@ -6,6 +6,7 @@ import Credit from "./pages/Credit";
 import Debit from "./pages/Debit";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Categories from "./pages/Categories";
 
 import Header from "./components/Header";
 import PublicHeader from "./components/PublicHeader";
@@ -52,6 +53,15 @@ function AppLayout() {
                     element={
                         <ProtectedRoute>
                             <Debit />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/categories"
+                    element={
+                        <ProtectedRoute>
+                            <Categories />
                         </ProtectedRoute>
                     }
                 />
