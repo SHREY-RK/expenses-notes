@@ -8,6 +8,10 @@ function AddExpense({onExpenseAdded }) {
     const [description, setDescription] = useState("");
     const [categoryId, setCategoryId] = useState("");
 
+    const defaultCategories = categories.filter(
+        (category) => category.user_id === null
+    );
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -85,7 +89,7 @@ function AddExpense({onExpenseAdded }) {
                 >
                     <option value="">Select Category</option>
 
-                    {categories.map((category) => (
+                    {defaultCategories.map((category) => (
                         <option key={category.id} value={category.id}>
                             {category.icon} {category.name}
                         </option>

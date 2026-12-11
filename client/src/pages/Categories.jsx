@@ -5,7 +5,8 @@ import { Plus, ArrowLeft } from "lucide-react";
 import {
     getCategories,
     getExpenses,
-    createCategory
+    createCategory,
+    createExpense
 } from "../services/expenseService";
 
 const rupeeFormatter = new Intl.NumberFormat("en-IN", {
@@ -18,6 +19,17 @@ const rupeeFormatter = new Intl.NumberFormat("en-IN", {
 const formatRupees = (amount) => rupeeFormatter.format(Number(amount));
 
 function Categories() {
+
+    const getTodayDate = () => {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    };
+
+    
     const [categories, setCategories] = useState([]);
     const [expenses, setExpenses] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -25,8 +37,32 @@ function Categories() {
     const [categoryName, setCategoryName] = useState("");
     const [showAddCategory, setShowAddCategory] = useState(false);
 
+    const [showAddExpense, setShowAddExpense] = useState(false);
+    const [expenseAmount, setExpenseAmount] = useState("");
+    const [expenseDescription, setExpenseDescription] = useState("");
+    const [expenseDate, setExpenseDate] = useState(getTodayDate());
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (selectedCategory) {
+            setExpenseDescription(
+                `${selectedCategory.name} ${getCategoryExpenses(selectedCategory.id).length + 1}`
+            );
+        }
+    }, [selectedCategory, expenses]);
+    
+
+    const defaultCategories = categories.filter(
+        (category) => category.user_id === null
+    );
+
+    const myCategories = categories.filter(
+        (category) => category.user_id !== null
+    );
+
+
 
     const fetchData = useCallback(async () => {
         try {
@@ -85,6 +121,43 @@ function Categories() {
         }
     };
 
+    // const defaultExpenseDescription = 
+    const handleAddExpense = async (e) => {
+        e.preventDefault();
+
+        if (!expenseAmount || Number(expenseAmount) <= 0) {
+            alert("Please enter a valid amount.");
+            return;
+        }
+
+        try {
+            const result = await createExpense({
+                amount: Number(expenseAmount),
+                category_id: selectedCategory.id,
+                description: expenseDescription.trim(),
+                spent_at: new Date(
+                    `${expenseDate}T12:00:00`
+                ).toISOString()
+            });
+
+            if (result.success) {
+                setExpenseAmount("");
+                setExpenseDescription("");
+                setExpenseDate(getTodayDate());
+                setShowAddExpense(false);
+
+                await fetchData();
+
+                alert("Expense added successfully!");
+            } else {
+                alert(result.message);
+            }
+        } catch (err) {
+            alert(err.message || "Failed to add expense");
+        }
+    };
+
+
     const getCategoryExpenses = (categoryId) => {
         return expenses.filter(
             (expense) => expense.category_id === categoryId
@@ -135,6 +208,63 @@ function Categories() {
                             {" "}transactions
                         </p>
                     </div>
+
+
+                    {/* Add Expense button - custom categories only */}
+                    {selectedCategory.user_id !== null && (
+                        <>
+                            <button
+                                className="add-category-btn"
+                                onClick={() => setShowAddExpense(!showAddExpense)}
+                            >
+                                <Plus size={18} />
+                                Add Expense
+                            </button>
+
+                            {showAddExpense && (
+                                <form
+                                    className="add-category-form"
+                                    onSubmit={handleAddExpense}
+                                >
+                                    <input
+                                        type="number"
+                                        placeholder="Enter amount (₹)"
+                                        value={expenseAmount}
+                                        onChange={(e) =>
+                                            setExpenseAmount(e.target.value)
+                                        }
+                                        min="0.01"
+                                        step="0.01"
+                                        required
+                                    />
+
+                                    <input
+                                        type="text"
+                                        placeholder="Enter description"
+                                        value={expenseDescription}
+                                        onChange={(e) =>
+                                            setExpenseDescription(e.target.value)
+                                        }
+                                        maxLength={200}
+                                    />
+
+                                    <input
+                                        type="date"
+                                        value={expenseDate}
+                                        onChange={(e) =>
+                                            setExpenseDate(e.target.value)
+                                        }
+                                        required
+                                    />
+
+                                    <button type="submit">
+                                        Save Expense
+                                    </button>
+                                </form>
+                            )}
+                        </>
+                    )}
+
 
                     <h2>Expense History</h2>
 
@@ -223,44 +353,88 @@ function Categories() {
                         <p className="error-message">{error}</p>
                     )}
 
-                    {categories.length === 0 ? (
-                        <p className="empty-message">
-                            No categories found.
-                        </p>
-                    ) : (
-                        <div className="categories-grid">
-                            {categories.map((category) => {
-                                const total = getCategoryTotal(category.id);
-                                const count = getCategoryExpenses(
-                                    category.id
-                                ).length;
+                    
 
-                                return (
-                                    <button
-                                        key={category.id}
-                                        className="category-card"
-                                        onClick={() =>
-                                            setSelectedCategory(category)
-                                        }
-                                    >
-                                        <div className="category-card-icon">
-                                            {category.icon || "📦"}
-                                        </div>
+                    <>
+                        {/* My Categories */}
+                        <section className="category-section">
+                            <div className="category-section-header">
+                                <h2>My Categories</h2>
+                                <p>Your personally created categories.</p>
+                            </div>
 
-                                        <h3>{category.name}</h3>
+                            {myCategories.length === 0 ? (
+                                <p className="empty-message">
+                                    You haven't created any categories yet.
+                                </p>
+                            ) : (
+                                <div className="categories-grid">
+                                    {myCategories.map((category) => (
+                                        <button
+                                            key={category.id}
+                                            className="category-card"
+                                            onClick={() => setSelectedCategory(category)}
+                                        >
+                                            <div className="category-card-icon">
+                                                {category.icon || "📦"}
+                                            </div>
 
-                                        <h2>
-                                            {formatRupees(total)}
-                                        </h2>
+                                            <h3>{category.name}</h3>
 
-                                        <p>
-                                            {count} transactions
-                                        </p>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
+                                            <h2>
+                                                {formatRupees(getCategoryTotal(category.id))}
+                                            </h2>
+
+                                            <p>
+                                                {getCategoryExpenses(category.id).length}
+                                                {" "}transactions
+                                            </p>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+
+                        {/* Default Categories */}
+                        <section className="category-section">
+                            <div className="category-section-header">
+                                <h2>Default Categories</h2>
+                                <p>Categories available to everyone.</p>
+                            </div>
+
+                            {defaultCategories.length === 0 ? (
+                                <p className="empty-message">
+                                    No default categories found.
+                                </p>
+                            ) : (
+                                <div className="categories-grid">
+                                    {defaultCategories.map((category) => (
+                                        <button
+                                            key={category.id}
+                                            className="category-card"
+                                            onClick={() => setSelectedCategory(category)}
+                                        >
+                                            <div className="category-card-icon">
+                                                {category.icon || "📦"}
+                                            </div>
+
+                                            <h3>{category.name}</h3>
+
+                                            <h2>
+                                                {formatRupees(getCategoryTotal(category.id))}
+                                            </h2>
+
+                                            <p>
+                                                {getCategoryExpenses(category.id).length}
+                                                {" "}transactions
+                                            </p>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    </>
+
                 </>
             )}
         </div>
