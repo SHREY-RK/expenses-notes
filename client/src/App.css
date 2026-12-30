@@ -2443,3 +2443,292 @@ html[data-theme="dark"] .dashboard-container .expenses-table th {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Credit and Debit transaction tables */
+.dashboard-container .money-table-section {
+    min-width: 0;
+}
+
+.dashboard-container .money-table-section .table-wrapper {
+    max-width: 100%;
+}
+
+.dashboard-container .pending-section .expenses-table tbody tr,
+.dashboard-container .complete-section .expenses-table tbody tr {
+    transition: background-color 150ms ease;
+}
+
+.dashboard-container .pending-section .expenses-table tbody tr:hover,
+.dashboard-container .complete-section .expenses-table tbody tr:hover {
+    background: rgba(91, 76, 240, 0.035);
+}
+
+.dashboard-container .pending-section .expenses-table td:nth-child(4),
+.dashboard-container .pending-section .expenses-table td:nth-child(6),
+.dashboard-container .complete-section .expenses-table td:nth-child(4),
+.dashboard-container .complete-section .expenses-table td:nth-child(6) {
+    color: var(--ink);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-container .pending-section .expenses-table td:nth-child(6),
+.dashboard-container .complete-section .expenses-table td:nth-child(6) {
+    color: var(--green);
+}
+
+.dashboard-container .pending-section .record-payment-btn {
+    min-width: 128px;
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+    .dashboard-container .money-table-section .expenses-table {
+        min-width: 700px;
+    }
+
+    .dashboard-container .money-table-section .expenses-table th,
+    .dashboard-container .money-table-section .expenses-table td {
+        padding: 13px 12px;
+    }
+
+    .dashboard-container .money-table-section .expenses-table td:nth-child(2),
+    .dashboard-container .money-table-section .expenses-table td:nth-child(3) {
+        max-width: 150px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (min-width: 481px) and (max-width: 760px) {
+    .dashboard-container .money-table-section .expenses-table {
+        min-width: 680px;
+    }
+
+    .dashboard-container .money-table-section .expenses-table th,
+    .dashboard-container .money-table-section .expenses-table td {
+        padding: 12px 10px;
+    }
+
+    .dashboard-container .money-table-section .record-payment-btn {
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-container .money-table-section {
+        margin-top: 14px;
+    }
+
+    .dashboard-container .pending-section .table-wrapper,
+    .dashboard-container .complete-section .table-wrapper {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        scrollbar-width: none;
+    }
+
+    .dashboard-container .pending-section .expenses-table,
+    .dashboard-container .complete-section .expenses-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        background: transparent;
+    }
+
+    .dashboard-container .pending-section .expenses-table thead,
+    .dashboard-container .complete-section .expenses-table thead {
+        display: none;
+    }
+
+    .dashboard-container .pending-section .expenses-table tbody,
+    .dashboard-container .complete-section .expenses-table tbody {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .dashboard-container .pending-section .expenses-table tbody tr,
+    .dashboard-container .complete-section .expenses-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
+        width: 100%;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: 0 7px 18px rgba(29, 39, 69, 0.045);
+    }
+
+    .dashboard-container .pending-section .expenses-table tbody tr:hover,
+    .dashboard-container .complete-section .expenses-table tbody tr:hover {
+        background: var(--surface);
+    }
+
+    .dashboard-container .pending-section .expenses-table td,
+    .dashboard-container .complete-section .expenses-table td {
+        display: block;
+        width: auto;
+        height: auto;
+        min-width: 0;
+        margin: 0;
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid var(--line);
+        color: var(--ink);
+        font-size: 12px;
+        line-height: 1.35;
+        white-space: normal;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-container .pending-section .expenses-table td::before,
+    .dashboard-container .complete-section .expenses-table td::before {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.055em;
+        text-transform: uppercase;
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(1)::before,
+    .dashboard-container .complete-section .expenses-table td:nth-child(1)::before {
+        content: "Date";
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(2)::before,
+    .dashboard-container .complete-section .expenses-table td:nth-child(2)::before {
+        content: "Person";
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(3)::before,
+    .dashboard-container .complete-section .expenses-table td:nth-child(3)::before {
+        content: "Description";
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(4)::before,
+    .dashboard-container .complete-section .expenses-table td:nth-child(4)::before {
+        content: "Total";
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(5)::before,
+    .dashboard-container .complete-section .expenses-table td:nth-child(5)::before {
+        content: "Paid";
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(6)::before,
+    .dashboard-container .complete-section .expenses-table td:nth-child(6)::before {
+        content: "Remaining";
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(7)::before,
+    .dashboard-container .complete-section .expenses-table td:nth-child(7)::before {
+        content: "Actions";
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(3),
+    .dashboard-container .complete-section .expenses-table td:nth-child(3),
+    .dashboard-container .pending-section .expenses-table td:nth-child(6),
+    .dashboard-container .complete-section .expenses-table td:nth-child(6),
+    .dashboard-container .pending-section .expenses-table td:nth-child(7),
+    .dashboard-container .complete-section .expenses-table td:nth-child(7) {
+        grid-column: 1 / -1;
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(4),
+    .dashboard-container .pending-section .expenses-table td:nth-child(5),
+    .dashboard-container .pending-section .expenses-table td:nth-child(6),
+    .dashboard-container .complete-section .expenses-table td:nth-child(4),
+    .dashboard-container .complete-section .expenses-table td:nth-child(5),
+    .dashboard-container .complete-section .expenses-table td:nth-child(6) {
+        font-size: 13px;
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(4),
+    .dashboard-container .complete-section .expenses-table td:nth-child(4),
+    .dashboard-container .complete-section .expenses-table td:nth-child(4) {
+        border-right: 1px solid var(--line);
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(6),
+    .dashboard-container .complete-section .expenses-table td:nth-child(6) {
+        border-right: 0;
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(7),
+    .dashboard-container .complete-section .expenses-table td:nth-child(7) {
+        border-bottom: 0;
+        text-align: right;
+    }
+
+    .dashboard-container .pending-section .record-payment-btn,
+    .dashboard-container .complete-section .record-payment-btn {
+        display: inline-flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        height: 44px;
+        margin: 0;
+        padding: 8px 12px;
+    }
+
+    .dashboard-container .pending-section .record-payment-btn span,
+    .dashboard-container .complete-section .record-payment-btn span {
+        display: inline;
+    }
+}
+
+@media (max-width: 360px) {
+    .dashboard-container .pending-section .expenses-table td,
+    .dashboard-container .complete-section .expenses-table td {
+        padding-inline: 9px;
+    }
+
+    .dashboard-container .pending-section .expenses-table td:nth-child(4),
+    .dashboard-container .pending-section .expenses-table td:nth-child(5),
+    .dashboard-container .pending-section .expenses-table td:nth-child(6),
+    .dashboard-container .complete-section .expenses-table td:nth-child(4),
+    .dashboard-container .complete-section .expenses-table td:nth-child(5),
+    .dashboard-container .complete-section .expenses-table td:nth-child(6) {
+        font-size: 12px;
+    }
+}
+
+html[data-theme="dark"] .dashboard-container .pending-section .expenses-table tbody tr,
+html[data-theme="dark"] .dashboard-container .complete-section .expenses-table tbody tr {
+    border-color: var(--line);
+}
+
+html[data-theme="dark"] .dashboard-container .pending-section .expenses-table tbody tr:hover,
+html[data-theme="dark"] .dashboard-container .complete-section .expenses-table tbody tr:hover {
+    background: rgba(141, 131, 255, 0.055);
+}
+
+@media (max-width: 480px) {
+    html[data-theme="dark"] .dashboard-container .pending-section .expenses-table tbody tr,
+    html[data-theme="dark"] .dashboard-container .complete-section .expenses-table tbody tr,
+    html[data-theme="dark"] .dashboard-container .pending-section .expenses-table tbody tr:hover,
+    html[data-theme="dark"] .dashboard-container .complete-section .expenses-table tbody tr:hover {
+        background: var(--surface);
+    }
+
+    html[data-theme="dark"] .dashboard-container .pending-section .expenses-table td,
+    html[data-theme="dark"] .dashboard-container .complete-section .expenses-table td {
+        border-bottom-color: var(--line);
+    }
+
+    html[data-theme="dark"] .dashboard-container .pending-section .expenses-table td:nth-child(4),
+    html[data-theme="dark"] .dashboard-container .pending-section .expenses-table td:nth-child(6),
+    html[data-theme="dark"] .dashboard-container .complete-section .expenses-table td:nth-child(4),
+    html[data-theme="dark"] .dashboard-container .complete-section .expenses-table td:nth-child(6) {
+        border-right-color: var(--line);
+    }
+}
