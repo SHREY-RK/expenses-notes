@@ -4,8 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { Plus, ArrowLeft, X } from "lucide-react";
 
-import useMonthYearFilter from "../hooks/useMonthYearFilter";
-import MonthYearFilter from "../components/MonthYearFilter";
 
 import {
     getCategories,
@@ -92,16 +90,6 @@ function Categories() {
 
     // const [loading, setLoading] = useState(true);
     // const [error, setError] = useState("");
-
-    const {
-        selectedMonth,
-        setSelectedMonth,
-        selectedYear,
-        setSelectedYear,
-        availableYears,
-        months,
-        filteredTransactions
-    } = useMonthYearFilter(expenses);
 
     useEffect(() => {
         if (!showAddCategory && !showAddExpense) {
@@ -265,19 +253,17 @@ function Categories() {
             alert(err.message || "Failed to add expense");
         }
     };
-    
-    const filteredExpenses = expenses.filter((expense) => {
-        const expenseDate = new Date(expense.spent_at);
-
-        return (
-            expenseDate.getFullYear() === Number(selectedYear) &&
-            expenseDate.getMonth() + 1 === Number(selectedMonth)
-        );
-    });
 
     const getCategoryExpenses = (categoryId) => {
-        return filteredTransactions.filter(
+        return expenses.filter(
             (expense) => expense.category_id === categoryId
+        );
+    };
+
+    const getCategoryTotal = (categoryId) => {
+        return getCategoryExpenses(categoryId).reduce(
+            (total, expense) => total + Number(expense.amount),
+            0
         );
     };
 
@@ -289,12 +275,6 @@ function Categories() {
         setShowAddExpense(true);
     };
 
-    const getCategoryTotal = (categoryId) => {
-        return getCategoryExpenses(categoryId).reduce(
-            (total, expense) => total + Number(expense.amount),
-            0
-        );
-    };
 
     if (loading) {
         return (
@@ -321,14 +301,6 @@ function Categories() {
                         Back to Categories
                     </button>
 
-                    <MonthYearFilter
-                        selectedMonth={selectedMonth}
-                        setSelectedMonth={setSelectedMonth}
-                        selectedYear={selectedYear}
-                        setSelectedYear={setSelectedYear}
-                        availableYears={availableYears}
-                        months={months}
-                    />
 
                     <h1>
                         {selectedCategory.icon} {selectedCategory.name}
@@ -483,14 +455,6 @@ function Categories() {
                             <p>Manage and track your category-wise expenses.</p>
                         </div>
 
-                        <MonthYearFilter
-                            selectedMonth={selectedMonth}
-                            setSelectedMonth={setSelectedMonth}
-                            selectedYear={selectedYear}
-                            setSelectedYear={setSelectedYear}
-                            availableYears={availableYears}
-                            months={months}
-                        />
 
                         <div className="add-expense-action category-add-action">
                             <button
