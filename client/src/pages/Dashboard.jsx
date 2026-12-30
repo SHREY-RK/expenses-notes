@@ -1,8 +1,12 @@
 import { Pencil, Trash2, Plus, X } from "lucide-react";
 
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../context/AuthContext";
+
 import { getExpenses, deleteExpense } from "../services/expenseService";
+
 import AddExpense from "../components/AddExpense";
 import EditExpense from "../components/EditExpense";
 
@@ -10,9 +14,27 @@ import useMonthYearFilter from "../hooks/useMonthYearFilter";
 import MonthYearFilter from "../components/MonthYearFilter";
 
 function Dashboard() {
-    const [expenses, setExpenses] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const queryClient = useQueryClient();
+    const { user } = useAuth();
+    const {
+        data: expenses = [],
+        isLoading: loading,
+        error: queryError,
+    } = useQuery({
+        queryKey: ["expenses", user?.id],
+        enabled: !!user?.id,
+        queryFn: async () => {
+            const result = await getExpenses();
+
+            if (!result.success) {
+                throw new Error(result.message || "Failed to fetch expenses");
+            }
+
+            return result.data;
+        },
+    });
+
+    const error = queryError?.message || "";
     const [editingExpense, setEditingExpense] = useState(null);
 
     const [showAddExpense, setShowAddExpense] = useState(false);
@@ -36,47 +58,48 @@ function Dashboard() {
         };
     }, [showAddExpense, editingExpense]);
 
-    // Fetch expenses
-    const fetchExpenses = useCallback(async () => {
-        try {
-            const result = await getExpenses();
+    // // Fetch expenses
+    // const fetchExpenses = useCallback(async () => {
+    //     try {
+    //         const result = await getExpenses();
 
-            if (result.success) {
-                setExpenses(result.data);
-                setError("");
-            } else {
-                setError(result.message);
-            }
-        } catch (err) {
-            setError("Failed to fetch expenses");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+    //         if (result.success) {
+    //             setExpenses(result.data);
+    //             setError("");
+    //         } else {
+    //             setError(result.message);
+    //         }
+    //     } catch (err) {
+    //         setError("Failed to fetch expenses");
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // }, []);
 
     const handleDelete = async (id) => {
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this expense?"
         );
 
-        if (!confirmDelete) {
-            return;
-        }
+        if (!confirmDelete) return;
 
         const result = await deleteExpense(id);
 
         if (result.success) {
             alert("Expense deleted successfully!");
-            fetchExpenses();
+
+            queryClient.invalidateQueries({
+                queryKey: ["expenses", user?.id],
+            });
         } else {
             alert(result.message);
         }
     };
 
-    // Fetch expenses when Dashboard loads
-    useEffect(() => {
-        fetchExpenses();
-    }, [fetchExpenses]);
+    // // Fetch expenses when Dashboard loads
+    // useEffect(() => {
+    //     fetchExpenses();
+    // }, [fetchExpenses]);
 
     const totalExpenses = expenses.reduce(
         (total, expense) => total + Number(expense.amount),
@@ -161,7 +184,10 @@ function Dashboard() {
 
                         <AddExpense
                             onExpenseAdded={() => {
-                                fetchExpenses();
+                                queryClient.invalidateQueries({
+                                    queryKey: ["expenses", user?.id],
+                                });
+
                                 setShowAddExpense(false);
                             }}
                         />
@@ -189,7 +215,10 @@ function Dashboard() {
                     <EditExpense
                         expense={editingExpense}
                         onExpenseUpdated={() => {
-                            fetchExpenses();
+                            queryClient.invalidateQueries({
+                                queryKey: ["expenses", user?.id],
+                            });
+
                             setEditingExpense(null);
                         }}
                     />

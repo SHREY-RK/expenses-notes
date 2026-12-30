@@ -1,5 +1,7 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../context/AuthContext";
 import { Plus, ArrowLeft, X } from "lucide-react";
 
 import useMonthYearFilter from "../hooks/useMonthYearFilter";
@@ -33,8 +35,51 @@ function Categories() {
     };
 
     
-    const [categories, setCategories] = useState([]);
-    const [expenses, setExpenses] = useState([]);
+    const { user } = useAuth();
+        const queryClient = useQueryClient();
+
+        const {
+            data: categories = [],
+            isLoading: categoriesLoading,
+            error: categoriesError,
+        } = useQuery({
+            queryKey: ["categories", user?.id],
+            queryFn: async () => {
+                const result = await getCategories();
+
+                if (!result.success) {
+                    throw new Error(result.message || "Failed to load categories");
+                }
+
+                return result.data;
+            },
+            enabled: !!user?.id,
+        });
+
+        const {
+            data: expenses = [],
+            isLoading: expensesLoading,
+            error: expensesError,
+        } = useQuery({
+            queryKey: ["expenses", user?.id],
+            queryFn: async () => {
+                const result = await getExpenses();
+
+                if (!result.success) {
+                    throw new Error(result.message || "Failed to load expenses");
+                }
+
+                return result.data;
+            },
+            enabled: !!user?.id,
+        });
+
+        const loading = categoriesLoading || expensesLoading;
+
+        const error =
+            categoriesError?.message ||
+            expensesError?.message ||
+            "";
     const [selectedCategory, setSelectedCategory] = useState(null);
 
     const [categoryName, setCategoryName] = useState("");
@@ -45,8 +90,8 @@ function Categories() {
     const [expenseDescription, setExpenseDescription] = useState("");
     const [expenseDate, setExpenseDate] = useState(getTodayDate());
 
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    // const [loading, setLoading] = useState(true);
+    // const [error, setError] = useState("");
 
     const {
         selectedMonth,
@@ -90,68 +135,68 @@ function Categories() {
 
 
 
-    const loadData = useCallback(async () => {
-        const [categoryResult, expenseResult] = await Promise.all([
-            getCategories(),
-            getExpenses()
-        ]);
+    // const loadData = useCallback(async () => {
+    //     const [categoryResult, expenseResult] = await Promise.all([
+    //         getCategories(),
+    //         getExpenses()
+    //     ]);
 
-        if (!categoryResult.success) {
-            throw new Error(categoryResult.message);
-        }
+    //     if (!categoryResult.success) {
+    //         throw new Error(categoryResult.message);
+    //     }
 
-        if (!expenseResult.success) {
-            throw new Error(expenseResult.message);
-        }
+    //     if (!expenseResult.success) {
+    //         throw new Error(expenseResult.message);
+    //     }
 
-        return {
-            categories: categoryResult.data,
-            expenses: expenseResult.data
-        };
-    }, []);
+    //     return {
+    //         categories: categoryResult.data,
+    //         expenses: expenseResult.data
+    //     };
+    // }, []);
 
-    const fetchData = useCallback(async () => {
-        try {
-            const data = await loadData();
-            setCategories(data.categories);
-            setExpenses(data.expenses);
-            setError("");
-        } catch (err) {
-            setError(err.message || "Failed to load categories");
-        } finally {
-            setLoading(false);
-        }
-    }, [loadData]);
+    // const fetchData = useCallback(async () => {
+    //     try {
+    //         const data = await loadData();
+    //         setCategories(data.categories);
+    //         setExpenses(data.expenses);
+    //         setError("");
+    //     } catch (err) {
+    //         setError(err.message || "Failed to load categories");
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // }, [loadData]);
 
-    useEffect(() => {
-        let isCurrent = true;
+    // useEffect(() => {
+    //     let isCurrent = true;
 
-        const loadCategories = async () => {
-            try {
-                const data = await loadData();
-                if (!isCurrent) {
-                    return;
-                }
+    //     const loadCategories = async () => {
+    //         try {
+    //             const data = await loadData();
+    //             if (!isCurrent) {
+    //                 return;
+    //             }
 
-                setCategories(data.categories);
-                setExpenses(data.expenses);
-                setError("");
-            } catch (err) {
-                if (isCurrent) {
-                    setError(err.message || "Failed to load categories");
-                }
-            } finally {
-                if (isCurrent) {
-                    setLoading(false);
-                }
-            }
-        };
+    //             setCategories(data.categories);
+    //             setExpenses(data.expenses);
+    //             setError("");
+    //         } catch (err) {
+    //             if (isCurrent) {
+    //                 setError(err.message || "Failed to load categories");
+    //             }
+    //         } finally {
+    //             if (isCurrent) {
+    //                 setLoading(false);
+    //             }
+    //         }
+    //     };
 
-        loadCategories();
-        return () => {
-            isCurrent = false;
-        };
-    }, [loadData]);
+    //     loadCategories();
+    //     return () => {
+    //         isCurrent = false;
+    //     };
+    // }, [loadData]);
 
     const handleCreateCategory = async (e) => {
         e.preventDefault();
@@ -169,8 +214,11 @@ function Categories() {
             if (result.success) {
                 setCategoryName("");
                 setShowAddCategory(false);
-                setLoading(true);
-                await fetchData();
+
+                await queryClient.invalidateQueries({
+                    queryKey: ["categories", user?.id],
+                });
+
                 alert("Category created successfully!");
             } else {
                 alert(result.message);
@@ -205,8 +253,9 @@ function Categories() {
                 setExpenseDate(getTodayDate());
                 setShowAddExpense(false);
 
-                setLoading(true);
-                await fetchData();
+                await queryClient.invalidateQueries({
+                    queryKey: ["expenses", user?.id],
+                });
 
                 alert("Expense added successfully!");
             } else {
@@ -216,7 +265,7 @@ function Categories() {
             alert(err.message || "Failed to add expense");
         }
     };
-
+    
     const filteredExpenses = expenses.filter((expense) => {
         const expenseDate = new Date(expense.spent_at);
 

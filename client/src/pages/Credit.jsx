@@ -2,42 +2,68 @@ import { Plus, X, Wallet } from "lucide-react";
 import AddMoneyTransaction from "../components/AddMoneyTransaction";
 import RecordMoneyPayment from "../components/RecordMoneyPayment";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../context/AuthContext";
 import { getMoneyTransactions } from "../services/moneyService";
 
 function Credit() {
-    const [transactions, setTransactions] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const { user } = useAuth();
+    const queryClient = useQueryClient();
+
+    const {
+        data: allTransactions  = [],
+        isLoading: loading,
+        error: queryError,
+    } = useQuery({
+        queryKey: ["money-transactions", user?.id],
+        queryFn: async () => {
+            const result = await getMoneyTransactions();
+
+            if (!result.success) {
+                throw new Error(
+                    result.message || "Failed to load transactions."
+                );
+            }
+
+            return result.data;
+        },
+        enabled: !!user?.id,
+    });
+    const transactions = allTransactions.filter(
+        (item) => item.transaction_type === "credit"
+    );
+
+    const error = queryError?.message || "";
 
     const [showAddCredit, setShowAddCredit] = useState(false);
     const [payingTransaction, setPayingTransaction] = useState(null);
 
-    const fetchCreditTransactions = async () => {
-        try {
-            setLoading(true);
+    // const fetchCreditTransactions = async () => {
+    //     try {
+    //         setLoading(true);
 
-            const result = await getMoneyTransactions();
+    //         const result = await getMoneyTransactions();
 
-            if (result.success) {
-                const creditTransactions = result.data.filter(
-                    (item) => item.transaction_type === "credit"
-                );
+    //         if (result.success) {
+    //             const creditTransactions = result.data.filter(
+    //                 (item) => item.transaction_type === "credit"
+    //             );
 
-                setTransactions(creditTransactions);
-            } else {
-                setError(result.message);
-            }
-        } catch (err) {
-            setError("Failed to load credit transactions.");
-        } finally {
-            setLoading(false);
-        }
-    };
+    //             setTransactions(creditTransactions);
+    //         } else {
+    //             setError(result.message);
+    //         }
+    //     } catch (err) {
+    //         setError("Failed to load credit transactions.");
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
 
-    useEffect(() => {
-        fetchCreditTransactions();
-    }, []);
+    // useEffect(() => {
+    //     fetchCreditTransactions();
+    // }, []);
 
     const pendingTransactions = transactions.filter(
         (item) => item.status === "pending"
@@ -145,7 +171,10 @@ function Credit() {
                         <AddMoneyTransaction
                             transactionType="credit"
                             onTransactionAdded={() => {
-                                fetchCreditTransactions();
+                                queryClient.invalidateQueries({
+                                    queryKey: ["money-transactions", user?.id],
+                                });
+
                                 setShowAddCredit(false);
                             }}
                         />
@@ -172,7 +201,10 @@ function Credit() {
                         <RecordMoneyPayment
                             transaction={payingTransaction}
                             onPaymentAdded={() => {
-                                fetchCreditTransactions();
+                                queryClient.invalidateQueries({
+                                    queryKey: ["money-transactions", user?.id],
+                                });
+
                                 setPayingTransaction(null);
                             }}
                         />
