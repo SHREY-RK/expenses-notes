@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getExpenses, deleteExpense, getCategories } from "../services/expenseService";
 import AddExpense from "../components/AddExpense";
 import EditExpense from "../components/EditExpense";
@@ -28,6 +28,9 @@ function Dashboard() {
     const [editingExpense, setEditingExpense] = useState(null);
 
     const [showAddExpense, setShowAddExpense] = useState(false);
+    const [openSwipeExpenseId, setOpenSwipeExpenseId] = useState(null);
+    const [mobileDeleteExpense, setMobileDeleteExpense] = useState(null);
+    const swipeGestureRef = useRef({ id: null, x: 0, y: 0, dx: 0, dy: 0 });
 
     const [categories, setCategories] = useState([]);
 
@@ -101,13 +104,15 @@ function Dashboard() {
         }
     }, []);
 
-    const handleDelete = async (id) => {
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this expense?"
-        );
+    const handleDelete = async (id, skipConfirmation = false) => {
+        if (!skipConfirmation) {
+            const confirmDelete = window.confirm(
+                "Are you sure you want to delete this expense?"
+            );
 
-        if (!confirmDelete) {
-            return;
+            if (!confirmDelete) {
+                return;
+            }
         }
 
         const result = await deleteExpense(id);
@@ -125,6 +130,28 @@ function Dashboard() {
         fetchExpenses();
     }, [fetchExpenses]);
 
+    useEffect(() => {
+        const closeOpenAction = (event) => {
+            if (!event.target.closest("[data-swipe-row]")) {
+                setOpenSwipeExpenseId(null);
+            }
+        };
+
+        const resetOnDesktop = () => {
+            if (window.innerWidth > 480) {
+                setOpenSwipeExpenseId(null);
+            }
+        };
+
+        document.addEventListener("pointerdown", closeOpenAction);
+        window.addEventListener("resize", resetOnDesktop);
+
+        return () => {
+            document.removeEventListener("pointerdown", closeOpenAction);
+            window.removeEventListener("resize", resetOnDesktop);
+        };
+    }, []);
+
     const totalExpenses = expenses.reduce(
         (total, expense) => total + Number(expense.amount),
         0
@@ -138,6 +165,46 @@ function Dashboard() {
     );
 
     const filterTransactionLen = filteredTransactions.length;
+
+    const beginSwipe = (event, expenseId) => {
+        if (event.pointerType === "mouse") {
+            return;
+        }
+
+        swipeGestureRef.current = {
+            id: expenseId,
+            x: event.clientX,
+            y: event.clientY,
+            dx: 0,
+            dy: 0
+        };
+    };
+
+    const moveSwipe = (event) => {
+        const gesture = swipeGestureRef.current;
+        if (!gesture.id) return;
+
+        gesture.dx = event.clientX - gesture.x;
+        gesture.dy = event.clientY - gesture.y;
+    };
+
+    const endSwipe = () => {
+        const gesture = swipeGestureRef.current;
+        if (!gesture.id) return;
+
+        if (
+            Math.abs(gesture.dx) >= 42 &&
+            Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25
+        ) {
+            if (gesture.dx < 0) {
+                setOpenSwipeExpenseId(gesture.id);
+            } else {
+                setOpenSwipeExpenseId(null);
+            }
+        }
+
+        swipeGestureRef.current = { id: null, x: 0, y: 0, dx: 0, dy: 0 };
+    };
 
     return (
         <div className="dashboard-container">
@@ -270,6 +337,51 @@ function Dashboard() {
             </div>
         )}
 
+            {mobileDeleteExpense && (
+                <div
+                    className="expense-modal-overlay mobile-confirm-overlay"
+                    onClick={() => setMobileDeleteExpense(null)}
+                >
+                    <div
+                        className="expense-modal mobile-delete-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="mobile-delete-title"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <h2 id="mobile-delete-title">Delete expense?</h2>
+                        <p>
+                            {mobileDeleteExpense.description || "This expense"} for{" "}
+                            ₹{Number(mobileDeleteExpense.amount).toLocaleString("en-IN", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            })} will be permanently deleted.
+                        </p>
+                        <div className="mobile-confirm-actions">
+                            <button
+                                type="button"
+                                className="mobile-confirm-cancel"
+                                onClick={() => setMobileDeleteExpense(null)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className="mobile-confirm-delete"
+                                onClick={async () => {
+                                    const expenseId = mobileDeleteExpense.id;
+                                    setMobileDeleteExpense(null);
+                                    await handleDelete(expenseId, true);
+                                }}
+                            >
+                                <Trash2 size={16} />
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="recent-expenses-header">
                 <h2>Recent Expenses</h2>
                 <div className="add-expense-action">
@@ -307,8 +419,74 @@ function Dashboard() {
             )}
 
             {!loading && !error && expenses.length > 0 && (
-                <div className="table-wrapper dashboard-expenses-table-wrapper">
-                <table className="expenses-table dashboard-expenses-table">
+                <>
+                    <div className="mobile-expense-list" aria-label="Expense transactions">
+                        {filteredTransactions.map((expense) => {
+                            const isOpen = openSwipeExpenseId === expense.id;
+
+                            return (
+                                <div
+                                    className="mobile-swipe-row"
+                                    data-swipe-row
+                                    key={expense.id}
+                                    onPointerDown={(event) => beginSwipe(event, expense.id)}
+                                    onPointerMove={moveSwipe}
+                                    onPointerUp={endSwipe}
+                                    onPointerCancel={endSwipe}
+                                >
+                                    <div className="mobile-row-actions" aria-label="Transaction actions">
+                                        <button
+                                            type="button"
+                                            className="mobile-edit-action"
+                                            aria-label="Edit expense"
+                                            onClick={() => {
+                                                setOpenSwipeExpenseId(null);
+                                                setEditingExpense(expense);
+                                            }}
+                                        >
+                                            <Pencil size={17} />
+                                            <span>Edit</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="mobile-delete-action"
+                                            aria-label="Delete expense"
+                                            onClick={() => {
+                                                setOpenSwipeExpenseId(null);
+                                                setMobileDeleteExpense(expense);
+                                            }}
+                                        >
+                                            <Trash2 size={17} />
+                                            <span>Delete</span>
+                                        </button>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className={`mobile-expense-card${isOpen ? " is-open" : ""}`}
+                                        onClick={() => setOpenSwipeExpenseId(isOpen ? null : expense.id)}
+                                    >
+                                        <span className="mobile-expense-main">
+                                            <span className="mobile-expense-description">
+                                                {expense.description || "No description"}
+                                            </span>
+                                            <span className="mobile-expense-date">
+                                                {new Date(expense.spent_at).toLocaleDateString("en-IN")}
+                                            </span>
+                                        </span>
+                                        <span className="mobile-expense-amount">
+                                            -₹{Number(expense.amount).toLocaleString("en-IN", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            })}
+                                        </span>
+                                    </button>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="table-wrapper dashboard-expenses-table-wrapper">
+                    <table className="expenses-table dashboard-expenses-table">
                     <thead>
                         <tr>
                             <th>Date</th>
@@ -362,6 +540,7 @@ function Dashboard() {
                     </tbody>
                 </table>
                 </div>
+                </>
             )}
         </div>
     );

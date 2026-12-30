@@ -2,7 +2,7 @@ import { Plus, X, Wallet } from "lucide-react";
 import AddMoneyTransaction from "../components/AddMoneyTransaction";
 import RecordMoneyPayment from "../components/RecordMoneyPayment";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { getMoneyTransactions } from "../services/moneyService";
@@ -38,6 +38,25 @@ function Credit() {
 
     const [showAddCredit, setShowAddCredit] = useState(false);
     const [payingTransaction, setPayingTransaction] = useState(null);
+    const [openSwipeTransactionId, setOpenSwipeTransactionId] = useState(null);
+    const transactionSwipeRef = useRef({ id: null, x: 0, y: 0, dx: 0, dy: 0 });
+
+    useEffect(() => {
+        const closeOpenAction = (event) => {
+            if (!event.target.closest("[data-money-swipe-row]")) {
+                setOpenSwipeTransactionId(null);
+            }
+        };
+        const resetOnDesktop = () => {
+            if (window.innerWidth > 480) setOpenSwipeTransactionId(null);
+        };
+        document.addEventListener("pointerdown", closeOpenAction);
+        window.addEventListener("resize", resetOnDesktop);
+        return () => {
+            document.removeEventListener("pointerdown", closeOpenAction);
+            window.removeEventListener("resize", resetOnDesktop);
+        };
+    }, []);
 
     // const fetchCreditTransactions = async () => {
     //     try {
@@ -90,8 +109,84 @@ function Credit() {
             maximumFractionDigits: 2
         })}`;
 
+    const beginTransactionSwipe = (event, id) => {
+        if (event.pointerType === "mouse") return;
+        transactionSwipeRef.current = { id, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
+    };
+
+    const moveTransactionSwipe = (event) => {
+        const gesture = transactionSwipeRef.current;
+        if (!gesture.id) return;
+        gesture.dx = event.clientX - gesture.x;
+        gesture.dy = event.clientY - gesture.y;
+    };
+
+    const endTransactionSwipe = () => {
+        const gesture = transactionSwipeRef.current;
+        if (!gesture.id) return;
+        if (Math.abs(gesture.dx) >= 42 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25) {
+            setOpenSwipeTransactionId(gesture.dx < 0 ? gesture.id : null);
+        }
+        transactionSwipeRef.current = { id: null, x: 0, y: 0, dx: 0, dy: 0 };
+    };
+
     const renderTransactions = (items) => (
-        <div className="table-wrapper">
+        <>
+            <div className="mobile-money-list" aria-label="Credit transactions">
+                {items.map((item) => {
+                    const isOpen = openSwipeTransactionId === item.id;
+                    const remaining = Number(item.amount) - Number(item.paid_amount);
+
+                    return (
+                        <div
+                            className="mobile-swipe-row mobile-money-row"
+                            data-money-swipe-row
+                            key={item.id}
+                            onPointerDown={(event) => beginTransactionSwipe(event, item.id)}
+                            onPointerMove={moveTransactionSwipe}
+                            onPointerUp={endTransactionSwipe}
+                            onPointerCancel={endTransactionSwipe}
+                        >
+                            {item.status === "pending" && (
+                                <div className="mobile-row-actions" aria-label="Transaction actions">
+                                    <button
+                                        type="button"
+                                        className="mobile-payment-action"
+                                        aria-label="Record payment"
+                                        onClick={() => {
+                                            setOpenSwipeTransactionId(null);
+                                            setPayingTransaction(item);
+                                        }}
+                                    >
+                                        <Wallet size={17} />
+                                        <span>Pay</span>
+                                    </button>
+                                </div>
+                            )}
+                            <button
+                                type="button"
+                                className={`mobile-money-card${isOpen ? " is-open" : ""}`}
+                                onClick={() => setOpenSwipeTransactionId(isOpen ? null : item.id)}
+                            >
+                                <span className="mobile-money-main">
+                                    <span className="mobile-money-person">{item.person_name}</span>
+                                    <span className="mobile-money-description">
+                                        {item.description || "-"}
+                                    </span>
+                                    <span className="mobile-money-date">
+                                        {new Date(item.transaction_date).toLocaleDateString("en-IN")}
+                                    </span>
+                                </span>
+                                <span className="mobile-money-values">
+                                    <strong>{formatAmount(remaining)}</strong>
+                                    <small>Remaining</small>
+                                </span>
+                            </button>
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="table-wrapper desktop-money-table-wrapper">
             
             <table className="expenses-table">
                 <thead>
@@ -142,6 +237,7 @@ function Credit() {
             </table>
             
         </div>
+        </>
     );
 
     return (
