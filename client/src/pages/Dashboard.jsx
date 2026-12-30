@@ -6,6 +6,9 @@ import { getExpenses, deleteExpense } from "../services/expenseService";
 import AddExpense from "../components/AddExpense";
 import EditExpense from "../components/EditExpense";
 
+import useMonthYearFilter from "../hooks/useMonthYearFilter";
+import MonthYearFilter from "../components/MonthYearFilter";
+
 function Dashboard() {
     const [expenses, setExpenses] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -13,6 +16,16 @@ function Dashboard() {
     const [editingExpense, setEditingExpense] = useState(null);
 
     const [showAddExpense, setShowAddExpense] = useState(false);
+
+    const {
+        selectedMonth,
+        setSelectedMonth,
+        selectedYear,
+        setSelectedYear,
+        availableYears,
+        months,
+        filteredTransactions
+    } = useMonthYearFilter(expenses);
 
     useEffect(() => {
         document.body.style.overflow =
@@ -72,23 +85,26 @@ function Dashboard() {
 
     const totalTransactions = expenses.length;
 
-    const currentMonthExpenses = expenses
-        .filter((expense) => {
-            const expenseDate = new Date(expense.spent_at);
-            const now = new Date();
+    const currentMonthExpenses = filteredTransactions.reduce(
+        (total, expense) => total+Number(expense.amount),
+        0
+    );
 
-            return (
-                expenseDate.getMonth() === now.getMonth() &&
-                expenseDate.getFullYear() === now.getFullYear()
-            );
-        })
-        .reduce((total, expense) => total + Number(expense.amount), 0);
-
+    const currMonthTransaction = filteredTransactions.length;
 
     return (
         <div className="dashboard-container">
             <h1>Expense Tracker</h1>
             <p>Welcome to your Daily Expense Tracker!</p>
+
+            <MonthYearFilter
+                selectedMonth={selectedMonth}
+                setSelectedMonth={setSelectedMonth}
+                selectedYear={selectedYear}
+                setSelectedYear={setSelectedYear}
+                availableYears={availableYears}
+                months={months}
+            />
 
             <div className="summary-container">
 
@@ -101,6 +117,11 @@ function Dashboard() {
                     <h3>Total Transactions</h3>
                     <h2>{totalTransactions}</h2>
                 </div>
+                <div className="summary-card">
+                    <h3>Current Month Transactions</h3>
+                    <h2>{currMonthTransaction}</h2>
+                </div>
+                
 
                 <div className="summary-card">
                     <h3>This Month</h3>
@@ -199,7 +220,7 @@ function Dashboard() {
                     </thead>
 
                     <tbody>
-                        {expenses.map((expense) => (
+                        {filteredTransactions.map((expense) => (
                             <tr key={expense.id}>
                                 <td>
                                     {new Date(expense.spent_at).toLocaleDateString("en-IN")}
