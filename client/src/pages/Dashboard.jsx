@@ -109,14 +109,14 @@ function Dashboard() {
             <div className="summary-container">
 
                 <div className="summary-card">
+                    <h3>Total Transactions</h3>
+                    <h2>{totalTransactions}</h2>
+                </div>
+                <div className="summary-card">
                     <h3>Total Expenses</h3>
                     <h2>₹{totalExpenses.toFixed(2)}</h2>
                 </div>
 
-                <div className="summary-card">
-                    <h3>Total Transactions</h3>
-                    <h2>{totalTransactions}</h2>
-                </div>
                 <div className="summary-card">
                     <h3>Current Month Transactions</h3>
                     <h2>{currMonthTransaction}</h2>
